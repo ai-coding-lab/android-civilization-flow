@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Android Civilization Flow timeline",
+    "source": "symbolic / curated",
+    "basis": "Android public release timeline (2008-2026) and ecosystem launch years (Android TV/Auto/Wear/Things). Values are SYMBOLIC 'civilization presence' and 'development energy', NOT market share, unit shipments, or raw AOSP commit counts.",
+    "ecosystemUnit": "symbolic presence 0-100 (relative footprint of each ecosystem domain)",
+    "domainUnit": "symbolic development activity 0-100 (relative AOSP development energy per area)",
+    "note": "See doc/data-notes.md for the real-data references behind each curve and the boundaries of the symbolic representation."
+  },
+  "ecosystemKeys": ["smartphone", "tablet", "tv", "automotive", "watch", "iot"],
+  "domainKeys": ["coreOS", "runtime", "native", "media", "automotive", "tv", "aiml"],
+  "frames": [
+    { "year": 2008, "label": "Android 1.0", "ecosystem": [8, 0, 0, 0, 0, 0], "domains": [20, 8, 15, 10, 0, 0, 0] },
+    { "year": 2009, "label": "Cupcake / Eclair", "ecosystem": [18, 0, 0, 0, 0, 0], "domains": [28, 10, 20, 16, 0, 0, 0] },
+    { "year": 2010, "label": "Froyo / Gingerbread", "ecosystem": [30, 4, 0, 0, 0, 0], "domains": [38, 12, 26, 22, 0, 0, 0] },
+    { "year": 2011, "label": "Honeycomb / ICS", "ecosystem": [42, 12, 0, 0, 0, 0], "domains": [46, 14, 32, 28, 0, 0, 0] },
+    { "year": 2012, "label": "Jelly Bean", "ecosystem": [52, 18, 3, 0, 0, 0], "domains": [54, 18, 38, 34, 0, 5, 0] },
+    { "year": 2013, "label": "KitKat", "ecosystem": [60, 22, 6, 0, 2, 0], "domains": [60, 24, 44, 40, 0, 10, 0] },
+    { "year": 2014, "label": "Lollipop / TV / Auto / Wear", "ecosystem": [66, 25, 14, 8, 10, 0], "domains": [66, 55, 50, 46, 18, 28, 4] },
+    { "year": 2015, "label": "Marshmallow / Brillo", "ecosystem": [70, 26, 20, 12, 16, 6], "domains": [70, 60, 54, 50, 26, 34, 8] },
+    { "year": 2016, "label": "Nougat / Things", "ecosystem": [73, 26, 26, 16, 20, 12], "domains": [74, 64, 58, 54, 32, 40, 14] },
+    { "year": 2017, "label": "Oreo / AAOS", "ecosystem": [76, 25, 32, 22, 24, 18], "domains": [78, 68, 62, 58, 44, 48, 24] },
+    { "year": 2018, "label": "Pie / NNAPI", "ecosystem": [78, 24, 38, 28, 28, 24], "domains": [82, 72, 66, 62, 52, 54, 38] },
+    { "year": 2019, "label": "Android 10", "ecosystem": [80, 23, 44, 34, 32, 30], "domains": [85, 75, 69, 65, 58, 60, 46] },
+    { "year": 2020, "label": "Android 11", "ecosystem": [82, 24, 52, 40, 36, 38], "domains": [88, 78, 72, 68, 64, 66, 54] },
+    { "year": 2021, "label": "Android 12", "ecosystem": [84, 25, 58, 48, 40, 46], "domains": [90, 80, 74, 70, 72, 72, 62] },
+    { "year": 2022, "label": "Android 13", "ecosystem": [86, 26, 64, 56, 44, 54], "domains": [92, 82, 76, 72, 78, 78, 70] },
+    { "year": 2023, "label": "Android 14 / on-device AI", "ecosystem": [88, 27, 70, 64, 47, 62], "domains": [94, 85, 78, 74, 82, 82, 84] },
+    { "year": 2024, "label": "Android 15 / Gemini Nano", "ecosystem": [90, 28, 76, 72, 50, 70], "domains": [96, 88, 80, 76, 86, 86, 92] },
+    { "year": 2025, "label": "Android 16", "ecosystem": [92, 29, 82, 80, 53, 78], "domains": [98, 90, 82, 78, 90, 90, 97] },
+    { "year": 2026, "label": "on-device intelligence", "ecosystem": [94, 30, 86, 86, 55, 84], "domains": [100, 92, 84, 80, 94, 94, 100] }
+  ]
+}

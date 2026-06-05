@@ -1,0 +1,1550 @@
+{
+  "meta": {
+    "source": "AOSP platform/manifest (android.googlesource.com), real release-branch manifests",
+    "kind": "REAL structural data: repo (project) counts per release, grouped into lanes by manifest path",
+    "note": "Repo counts and category inception are REAL (parsed from the actual manifest). Path->lane grouping is rule-based (see scripts/build_aosp_data.py). Per-lane commit activity is added by the Tier2 git analysis.",
+    "fetchedAt": "2026-06-02T14:32:49Z",
+    "categories": [
+      "Core OS",
+      "Native",
+      "Runtime/ART",
+      "Framework",
+      "Graphics",
+      "Media",
+      "Connectivity",
+      "Apps",
+      "Security",
+      "Kernel/HAL",
+      "Build",
+      "TV",
+      "Automotive",
+      "Wear",
+      "IoT/Things",
+      "AI/ML",
+      "Native"
+    ],
+    "activitySource": "REAL per-year commits/merges/authors from treeless git clones of representative aosp-mirror repos (one per lane). Each repo is a real proxy for its category; values are measured, not estimated. Lanes in structuralOnly have no AOSP repo."
+  },
+  "reposByYear": [
+    {
+      "year": 2011,
+      "ref": "android-4.0.1_r1",
+      "repos": 221,
+      "perCat": {
+        "Core OS": 7,
+        "Native": 115,
+        "Runtime/ART": 2,
+        "Framework": 10,
+        "Graphics": 3,
+        "Media": 9,
+        "Connectivity": 13,
+        "Apps": 41,
+        "Security": 0,
+        "Kernel/HAL": 18,
+        "Build": 3,
+        "TV": 0,
+        "Automotive": 0,
+        "Wear": 0,
+        "IoT/Things": 0,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2012,
+      "ref": "android-4.1.1_r1",
+      "repos": 294,
+      "perCat": {
+        "Core OS": 7,
+        "Native": 144,
+        "Runtime/ART": 3,
+        "Framework": 17,
+        "Graphics": 3,
+        "Media": 10,
+        "Connectivity": 12,
+        "Apps": 41,
+        "Security": 3,
+        "Kernel/HAL": 30,
+        "Build": 24,
+        "TV": 0,
+        "Automotive": 0,
+        "Wear": 0,
+        "IoT/Things": 0,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2013,
+      "ref": "android-4.4_r1",
+      "repos": 418,
+      "perCat": {
+        "Core OS": 7,
+        "Native": 190,
+        "Runtime/ART": 4,
+        "Framework": 25,
+        "Graphics": 8,
+        "Media": 12,
+        "Connectivity": 12,
+        "Apps": 49,
+        "Security": 4,
+        "Kernel/HAL": 42,
+        "Build": 65,
+        "TV": 0,
+        "Automotive": 0,
+        "Wear": 0,
+        "IoT/Things": 0,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2014,
+      "ref": "android-5.0.0_r1",
+      "repos": 497,
+      "perCat": {
+        "Core OS": 6,
+        "Native": 222,
+        "Runtime/ART": 4,
+        "Framework": 29,
+        "Graphics": 5,
+        "Media": 15,
+        "Connectivity": 16,
+        "Apps": 50,
+        "Security": 6,
+        "Kernel/HAL": 70,
+        "Build": 73,
+        "TV": 1,
+        "Automotive": 0,
+        "Wear": 0,
+        "IoT/Things": 0,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2015,
+      "ref": "android-6.0.0_r1",
+      "repos": 465,
+      "perCat": {
+        "Core OS": 6,
+        "Native": 208,
+        "Runtime/ART": 4,
+        "Framework": 29,
+        "Graphics": 3,
+        "Media": 18,
+        "Connectivity": 15,
+        "Apps": 54,
+        "Security": 9,
+        "Kernel/HAL": 64,
+        "Build": 54,
+        "TV": 1,
+        "Automotive": 0,
+        "Wear": 0,
+        "IoT/Things": 0,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2016,
+      "ref": "android-7.0.0_r1",
+      "repos": 519,
+      "perCat": {
+        "Core OS": 15,
+        "Native": 235,
+        "Runtime/ART": 4,
+        "Framework": 26,
+        "Graphics": 4,
+        "Media": 16,
+        "Connectivity": 20,
+        "Apps": 52,
+        "Security": 9,
+        "Kernel/HAL": 74,
+        "Build": 58,
+        "TV": 2,
+        "Automotive": 1,
+        "Wear": 0,
+        "IoT/Things": 3,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2017,
+      "ref": "android-8.0.0_r4",
+      "repos": 577,
+      "perCat": {
+        "Core OS": 21,
+        "Native": 261,
+        "Runtime/ART": 4,
+        "Framework": 26,
+        "Graphics": 6,
+        "Media": 15,
+        "Connectivity": 18,
+        "Apps": 55,
+        "Security": 10,
+        "Kernel/HAL": 76,
+        "Build": 66,
+        "TV": 2,
+        "Automotive": 16,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 0
+      }
+    },
+    {
+      "year": 2018,
+      "ref": "android-9.0.0_r1",
+      "repos": 676,
+      "perCat": {
+        "Core OS": 23,
+        "Native": 335,
+        "Runtime/ART": 4,
+        "Framework": 26,
+        "Graphics": 6,
+        "Media": 18,
+        "Connectivity": 19,
+        "Apps": 57,
+        "Security": 10,
+        "Kernel/HAL": 81,
+        "Build": 73,
+        "TV": 2,
+        "Automotive": 18,
+        "Wear": 0,
+        "IoT/Things": 2,
+        "AI/ML": 2
+      }
+    },
+    {
+      "year": 2019,
+      "ref": "android-10.0.0_r1",
+      "repos": 741,
+      "perCat": {
+        "Core OS": 35,
+        "Native": 372,
+        "Runtime/ART": 4,
+        "Framework": 24,
+        "Graphics": 8,
+        "Media": 17,
+        "Connectivity": 19,
+        "Apps": 56,
+        "Security": 15,
+        "Kernel/HAL": 82,
+        "Build": 81,
+        "TV": 2,
+        "Automotive": 23,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 2
+      }
+    },
+    {
+      "year": 2020,
+      "ref": "android-11.0.0_r1",
+      "repos": 789,
+      "perCat": {
+        "Core OS": 41,
+        "Native": 379,
+        "Runtime/ART": 6,
+        "Framework": 27,
+        "Graphics": 8,
+        "Media": 19,
+        "Connectivity": 19,
+        "Apps": 55,
+        "Security": 19,
+        "Kernel/HAL": 97,
+        "Build": 90,
+        "TV": 4,
+        "Automotive": 22,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 2
+      }
+    },
+    {
+      "year": 2021,
+      "ref": "android-12.0.0_r1",
+      "repos": 1048,
+      "perCat": {
+        "Core OS": 48,
+        "Native": 594,
+        "Runtime/ART": 6,
+        "Framework": 28,
+        "Graphics": 9,
+        "Media": 22,
+        "Connectivity": 23,
+        "Apps": 54,
+        "Security": 24,
+        "Kernel/HAL": 109,
+        "Build": 98,
+        "TV": 4,
+        "Automotive": 25,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 3
+      }
+    },
+    {
+      "year": 2022,
+      "ref": "android-13.0.0_r1",
+      "repos": 1126,
+      "perCat": {
+        "Core OS": 49,
+        "Native": 664,
+        "Runtime/ART": 6,
+        "Framework": 28,
+        "Graphics": 11,
+        "Media": 23,
+        "Connectivity": 24,
+        "Apps": 55,
+        "Security": 25,
+        "Kernel/HAL": 117,
+        "Build": 95,
+        "TV": 4,
+        "Automotive": 21,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 3
+      }
+    },
+    {
+      "year": 2023,
+      "ref": "android-14.0.0_r1",
+      "repos": 1224,
+      "perCat": {
+        "Core OS": 50,
+        "Native": 751,
+        "Runtime/ART": 6,
+        "Framework": 30,
+        "Graphics": 11,
+        "Media": 23,
+        "Connectivity": 25,
+        "Apps": 51,
+        "Security": 29,
+        "Kernel/HAL": 122,
+        "Build": 95,
+        "TV": 4,
+        "Automotive": 23,
+        "Wear": 0,
+        "IoT/Things": 1,
+        "AI/ML": 3
+      }
+    },
+    {
+      "year": 2024,
+      "ref": "android-15.0.0_r1",
+      "repos": 1425,
+      "perCat": {
+        "Core OS": 53,
+        "Native": 884,
+        "Runtime/ART": 6,
+        "Framework": 29,
+        "Graphics": 11,
+        "Media": 29,
+        "Connectivity": 25,
+        "Apps": 54,
+        "Security": 58,
+        "Kernel/HAL": 137,
+        "Build": 103,
+        "TV": 4,
+        "Automotive": 27,
+        "Wear": 0,
+        "IoT/Things": 2,
+        "AI/ML": 3
+      }
+    },
+    {
+      "year": 2025,
+      "ref": "android-16.0.0_r1",
+      "repos": 990,
+      "perCat": {
+        "Core OS": 58,
+        "Native": 544,
+        "Runtime/ART": 6,
+        "Framework": 28,
+        "Graphics": 8,
+        "Media": 22,
+        "Connectivity": 24,
+        "Apps": 57,
+        "Security": 42,
+        "Kernel/HAL": 62,
+        "Build": 99,
+        "TV": 4,
+        "Automotive": 29,
+        "Wear": 0,
+        "IoT/Things": 2,
+        "AI/ML": 5
+      }
+    },
+    {
+      "year": 2026,
+      "ref": "main",
+      "repos": 1045,
+      "perCat": {
+        "Core OS": 58,
+        "Native": 542,
+        "Runtime/ART": 6,
+        "Framework": 28,
+        "Graphics": 8,
+        "Media": 23,
+        "Connectivity": 26,
+        "Apps": 56,
+        "Security": 55,
+        "Kernel/HAL": 107,
+        "Build": 102,
+        "TV": 4,
+        "Automotive": 24,
+        "Wear": 0,
+        "IoT/Things": 2,
+        "AI/ML": 4
+      }
+    }
+  ],
+  "inception": {
+    "Core OS": 2011,
+    "Native": 2011,
+    "Runtime/ART": 2011,
+    "Framework": 2011,
+    "Graphics": 2011,
+    "Media": 2011,
+    "Connectivity": 2011,
+    "Apps": 2011,
+    "Security": 2012,
+    "Kernel/HAL": 2011,
+    "Build": 2011,
+    "TV": 2014,
+    "Automotive": 2016,
+    "IoT/Things": 2016,
+    "AI/ML": 2018
+  },
+  "activityByCat": {
+    "Core OS": {
+      "2008": {
+        "commits": 23,
+        "merges": 3,
+        "authors": 12
+      },
+      "2009": {
+        "commits": 1226,
+        "merges": 611,
+        "authors": 91
+      },
+      "2010": {
+        "commits": 1057,
+        "merges": 478,
+        "authors": 127
+      },
+      "2011": {
+        "commits": 1402,
+        "merges": 792,
+        "authors": 140
+      },
+      "2012": {
+        "commits": 1819,
+        "merges": 1202,
+        "authors": 149
+      },
+      "2013": {
+        "commits": 1900,
+        "merges": 1234,
+        "authors": 155
+      },
+      "2014": {
+        "commits": 5078,
+        "merges": 3775,
+        "authors": 209
+      },
+      "2015": {
+        "commits": 8283,
+        "merges": 6488,
+        "authors": 200
+      },
+      "2016": {
+        "commits": 8007,
+        "merges": 6385,
+        "authors": 209
+      },
+      "2017": {
+        "commits": 10239,
+        "merges": 8128,
+        "authors": 251
+      },
+      "2018": {
+        "commits": 7962,
+        "merges": 6177,
+        "authors": 214
+      },
+      "2019": {
+        "commits": 10365,
+        "merges": 8367,
+        "authors": 237
+      },
+      "2020": {
+        "commits": 12478,
+        "merges": 10730,
+        "authors": 211
+      },
+      "2021": {
+        "commits": 6237,
+        "merges": 5302,
+        "authors": 195
+      },
+      "2022": {
+        "commits": 5766,
+        "merges": 4983,
+        "authors": 185
+      },
+      "2023": {
+        "commits": 6602,
+        "merges": 5723,
+        "authors": 178
+      },
+      "2024": {
+        "commits": 2908,
+        "merges": 2226,
+        "authors": 185
+      },
+      "2025": {
+        "commits": 415,
+        "merges": 274,
+        "authors": 57
+      }
+    },
+    "Native": {
+      "2008": {
+        "commits": 9,
+        "merges": 1,
+        "authors": 6
+      },
+      "2009": {
+        "commits": 359,
+        "merges": 200,
+        "authors": 43
+      },
+      "2010": {
+        "commits": 607,
+        "merges": 341,
+        "authors": 65
+      },
+      "2011": {
+        "commits": 686,
+        "merges": 449,
+        "authors": 66
+      },
+      "2012": {
+        "commits": 1932,
+        "merges": 1470,
+        "authors": 95
+      },
+      "2013": {
+        "commits": 3284,
+        "merges": 2557,
+        "authors": 71
+      },
+      "2014": {
+        "commits": 5999,
+        "merges": 4639,
+        "authors": 81
+      },
+      "2015": {
+        "commits": 3782,
+        "merges": 2940,
+        "authors": 73
+      },
+      "2016": {
+        "commits": 4454,
+        "merges": 3571,
+        "authors": 68
+      },
+      "2017": {
+        "commits": 4489,
+        "merges": 3704,
+        "authors": 90
+      },
+      "2018": {
+        "commits": 2654,
+        "merges": 2099,
+        "authors": 72
+      },
+      "2019": {
+        "commits": 2992,
+        "merges": 2405,
+        "authors": 71
+      },
+      "2020": {
+        "commits": 3337,
+        "merges": 2873,
+        "authors": 71
+      },
+      "2021": {
+        "commits": 1772,
+        "merges": 1514,
+        "authors": 60
+      },
+      "2022": {
+        "commits": 2217,
+        "merges": 1917,
+        "authors": 51
+      },
+      "2023": {
+        "commits": 3658,
+        "merges": 3168,
+        "authors": 56
+      },
+      "2024": {
+        "commits": 2636,
+        "merges": 2029,
+        "authors": 62
+      },
+      "2025": {
+        "commits": 333,
+        "merges": 216,
+        "authors": 23
+      }
+    },
+    "Runtime/ART": {
+      "2011": {
+        "commits": 1048,
+        "merges": 201,
+        "authors": 10
+      },
+      "2012": {
+        "commits": 2842,
+        "merges": 1259,
+        "authors": 13
+      },
+      "2013": {
+        "commits": 2196,
+        "merges": 1095,
+        "authors": 40
+      },
+      "2014": {
+        "commits": 14893,
+        "merges": 11610,
+        "authors": 117
+      },
+      "2015": {
+        "commits": 15485,
+        "merges": 12418,
+        "authors": 112
+      },
+      "2016": {
+        "commits": 15785,
+        "merges": 12689,
+        "authors": 117
+      },
+      "2017": {
+        "commits": 15818,
+        "merges": 12981,
+        "authors": 102
+      },
+      "2018": {
+        "commits": 10559,
+        "merges": 8339,
+        "authors": 115
+      },
+      "2019": {
+        "commits": 8157,
+        "merges": 6362,
+        "authors": 111
+      },
+      "2020": {
+        "commits": 8939,
+        "merges": 7517,
+        "authors": 116
+      },
+      "2021": {
+        "commits": 9881,
+        "merges": 8305,
+        "authors": 116
+      },
+      "2022": {
+        "commits": 8578,
+        "merges": 6884,
+        "authors": 106
+      },
+      "2023": {
+        "commits": 11526,
+        "merges": 9707,
+        "authors": 114
+      },
+      "2024": {
+        "commits": 4463,
+        "merges": 3052,
+        "authors": 105
+      },
+      "2025": {
+        "commits": 636,
+        "merges": 293,
+        "authors": 43
+      }
+    },
+    "Framework": {
+      "2008": {
+        "commits": 27,
+        "merges": 3,
+        "authors": 16
+      },
+      "2009": {
+        "commits": 17160,
+        "merges": 11274,
+        "authors": 266
+      },
+      "2010": {
+        "commits": 21817,
+        "merges": 13232,
+        "authors": 430
+      },
+      "2011": {
+        "commits": 29348,
+        "merges": 20089,
+        "authors": 410
+      },
+      "2012": {
+        "commits": 30109,
+        "merges": 22210,
+        "authors": 438
+      },
+      "2013": {
+        "commits": 24413,
+        "merges": 18067,
+        "authors": 401
+      },
+      "2014": {
+        "commits": 56648,
+        "merges": 44428,
+        "authors": 620
+      },
+      "2015": {
+        "commits": 49981,
+        "merges": 38754,
+        "authors": 667
+      },
+      "2016": {
+        "commits": 72373,
+        "merges": 58011,
+        "authors": 776
+      },
+      "2017": {
+        "commits": 51617,
+        "merges": 37714,
+        "authors": 890
+      },
+      "2018": {
+        "commits": 45191,
+        "merges": 30406,
+        "authors": 998
+      },
+      "2019": {
+        "commits": 60725,
+        "merges": 43504,
+        "authors": 1084
+      },
+      "2020": {
+        "commits": 158888,
+        "merges": 137977,
+        "authors": 1068
+      },
+      "2021": {
+        "commits": 121807,
+        "merges": 101282,
+        "authors": 1152
+      },
+      "2022": {
+        "commits": 119728,
+        "merges": 99406,
+        "authors": 1345
+      },
+      "2023": {
+        "commits": 149359,
+        "merges": 126998,
+        "authors": 1428
+      },
+      "2024": {
+        "commits": 54169,
+        "merges": 31735,
+        "authors": 1392
+      },
+      "2025": {
+        "commits": 1257,
+        "merges": 884,
+        "authors": 179
+      }
+    },
+    "Graphics": {
+      "2008": {
+        "commits": 6,
+        "merges": 1,
+        "authors": 3
+      },
+      "2009": {
+        "commits": 11964,
+        "merges": 11098,
+        "authors": 205
+      },
+      "2010": {
+        "commits": 13861,
+        "merges": 12934,
+        "authors": 266
+      },
+      "2011": {
+        "commits": 17656,
+        "merges": 16809,
+        "authors": 291
+      },
+      "2012": {
+        "commits": 4535,
+        "merges": 3801,
+        "authors": 172
+      },
+      "2013": {
+        "commits": 1570,
+        "merges": 1043,
+        "authors": 89
+      },
+      "2014": {
+        "commits": 2285,
+        "merges": 1655,
+        "authors": 141
+      },
+      "2015": {
+        "commits": 2417,
+        "merges": 1701,
+        "authors": 156
+      },
+      "2016": {
+        "commits": 4857,
+        "merges": 3643,
+        "authors": 182
+      },
+      "2017": {
+        "commits": 6401,
+        "merges": 4482,
+        "authors": 248
+      },
+      "2018": {
+        "commits": 5084,
+        "merges": 3349,
+        "authors": 231
+      },
+      "2019": {
+        "commits": 7064,
+        "merges": 5145,
+        "authors": 273
+      },
+      "2020": {
+        "commits": 11212,
+        "merges": 9283,
+        "authors": 280
+      },
+      "2021": {
+        "commits": 10961,
+        "merges": 8868,
+        "authors": 287
+      },
+      "2022": {
+        "commits": 9230,
+        "merges": 7397,
+        "authors": 284
+      },
+      "2023": {
+        "commits": 12025,
+        "merges": 9722,
+        "authors": 291
+      },
+      "2024": {
+        "commits": 4999,
+        "merges": 3182,
+        "authors": 289
+      },
+      "2025": {
+        "commits": 243,
+        "merges": 175,
+        "authors": 43
+      }
+    },
+    "Media": {
+      "2007": {
+        "commits": 5,
+        "merges": 0,
+        "authors": 2
+      },
+      "2008": {
+        "commits": 5,
+        "merges": 0,
+        "authors": 3
+      },
+      "2009": {
+        "commits": 790,
+        "merges": 486,
+        "authors": 32
+      },
+      "2010": {
+        "commits": 2192,
+        "merges": 1271,
+        "authors": 50
+      },
+      "2011": {
+        "commits": 2508,
+        "merges": 1461,
+        "authors": 83
+      },
+      "2012": {
+        "commits": 4866,
+        "merges": 3202,
+        "authors": 96
+      },
+      "2013": {
+        "commits": 3138,
+        "merges": 2062,
+        "authors": 85
+      },
+      "2014": {
+        "commits": 5461,
+        "merges": 4001,
+        "authors": 128
+      },
+      "2015": {
+        "commits": 6853,
+        "merges": 5397,
+        "authors": 148
+      },
+      "2016": {
+        "commits": 8253,
+        "merges": 6859,
+        "authors": 147
+      },
+      "2017": {
+        "commits": 8490,
+        "merges": 6858,
+        "authors": 192
+      },
+      "2018": {
+        "commits": 5382,
+        "merges": 3492,
+        "authors": 209
+      },
+      "2019": {
+        "commits": 6368,
+        "merges": 4538,
+        "authors": 215
+      },
+      "2020": {
+        "commits": 12285,
+        "merges": 10592,
+        "authors": 203
+      },
+      "2021": {
+        "commits": 9968,
+        "merges": 8440,
+        "authors": 220
+      },
+      "2022": {
+        "commits": 8951,
+        "merges": 7570,
+        "authors": 223
+      },
+      "2023": {
+        "commits": 13160,
+        "merges": 11256,
+        "authors": 226
+      },
+      "2024": {
+        "commits": 5341,
+        "merges": 3730,
+        "authors": 223
+      },
+      "2025": {
+        "commits": 423,
+        "merges": 296,
+        "authors": 50
+      }
+    },
+    "Connectivity": {
+      "2008": {
+        "commits": 3,
+        "merges": 0,
+        "authors": 1
+      },
+      "2009": {
+        "commits": 122,
+        "merges": 48,
+        "authors": 14
+      },
+      "2010": {
+        "commits": 195,
+        "merges": 76,
+        "authors": 29
+      },
+      "2011": {
+        "commits": 675,
+        "merges": 394,
+        "authors": 42
+      },
+      "2012": {
+        "commits": 455,
+        "merges": 277,
+        "authors": 39
+      },
+      "2013": {
+        "commits": 936,
+        "merges": 545,
+        "authors": 47
+      },
+      "2014": {
+        "commits": 1918,
+        "merges": 1110,
+        "authors": 77
+      },
+      "2015": {
+        "commits": 1446,
+        "merges": 969,
+        "authors": 71
+      },
+      "2016": {
+        "commits": 2491,
+        "merges": 1725,
+        "authors": 93
+      },
+      "2017": {
+        "commits": 3791,
+        "merges": 2891,
+        "authors": 88
+      },
+      "2018": {
+        "commits": 4703,
+        "merges": 3609,
+        "authors": 98
+      },
+      "2019": {
+        "commits": 7300,
+        "merges": 5652,
+        "authors": 119
+      },
+      "2020": {
+        "commits": 17637,
+        "merges": 14779,
+        "authors": 118
+      },
+      "2021": {
+        "commits": 20908,
+        "merges": 17670,
+        "authors": 204
+      },
+      "2022": {
+        "commits": 21765,
+        "merges": 18692,
+        "authors": 146
+      },
+      "2023": {
+        "commits": 18225,
+        "merges": 16217,
+        "authors": 122
+      },
+      "2024": {
+        "commits": 6454,
+        "merges": 5014,
+        "authors": 128
+      },
+      "2025": {
+        "commits": 1118,
+        "merges": 636,
+        "authors": 48
+      }
+    },
+    "Apps": {
+      "2008": {
+        "commits": 2,
+        "merges": 0,
+        "authors": 1
+      },
+      "2009": {
+        "commits": 1339,
+        "merges": 830,
+        "authors": 61
+      },
+      "2010": {
+        "commits": 1444,
+        "merges": 793,
+        "authors": 94
+      },
+      "2011": {
+        "commits": 3051,
+        "merges": 2046,
+        "authors": 98
+      },
+      "2012": {
+        "commits": 3888,
+        "merges": 2865,
+        "authors": 121
+      },
+      "2013": {
+        "commits": 2875,
+        "merges": 2049,
+        "authors": 113
+      },
+      "2014": {
+        "commits": 6367,
+        "merges": 4733,
+        "authors": 128
+      },
+      "2015": {
+        "commits": 5624,
+        "merges": 4263,
+        "authors": 157
+      },
+      "2016": {
+        "commits": 8156,
+        "merges": 6125,
+        "authors": 224
+      },
+      "2017": {
+        "commits": 9404,
+        "merges": 6433,
+        "authors": 265
+      },
+      "2018": {
+        "commits": 7262,
+        "merges": 4679,
+        "authors": 306
+      },
+      "2019": {
+        "commits": 8714,
+        "merges": 6196,
+        "authors": 264
+      },
+      "2020": {
+        "commits": 20887,
+        "merges": 18409,
+        "authors": 255
+      },
+      "2021": {
+        "commits": 20956,
+        "merges": 17847,
+        "authors": 255
+      },
+      "2022": {
+        "commits": 19245,
+        "merges": 16399,
+        "authors": 294
+      },
+      "2023": {
+        "commits": 18622,
+        "merges": 15631,
+        "authors": 355
+      },
+      "2024": {
+        "commits": 7396,
+        "merges": 4610,
+        "authors": 303
+      },
+      "2025": {
+        "commits": 147,
+        "merges": 100,
+        "authors": 30
+      }
+    },
+    "Security": {
+      "2012": {
+        "commits": 37,
+        "merges": 16,
+        "authors": 9
+      },
+      "2013": {
+        "commits": 127,
+        "merges": 74,
+        "authors": 10
+      },
+      "2014": {
+        "commits": 111,
+        "merges": 82,
+        "authors": 10
+      },
+      "2015": {
+        "commits": 501,
+        "merges": 376,
+        "authors": 24
+      },
+      "2016": {
+        "commits": 174,
+        "merges": 133,
+        "authors": 21
+      },
+      "2017": {
+        "commits": 317,
+        "merges": 205,
+        "authors": 28
+      },
+      "2018": {
+        "commits": 333,
+        "merges": 244,
+        "authors": 28
+      },
+      "2019": {
+        "commits": 390,
+        "merges": 320,
+        "authors": 28
+      },
+      "2020": {
+        "commits": 961,
+        "merges": 799,
+        "authors": 31
+      },
+      "2021": {
+        "commits": 3158,
+        "merges": 2677,
+        "authors": 57
+      },
+      "2022": {
+        "commits": 1351,
+        "merges": 1154,
+        "authors": 48
+      },
+      "2023": {
+        "commits": 1580,
+        "merges": 1347,
+        "authors": 53
+      },
+      "2024": {
+        "commits": 704,
+        "merges": 521,
+        "authors": 47
+      },
+      "2025": {
+        "commits": 87,
+        "merges": 58,
+        "authors": 15
+      }
+    },
+    "Kernel/HAL": {
+      "2016": {
+        "commits": 1709,
+        "merges": 1153,
+        "authors": 62
+      },
+      "2017": {
+        "commits": 6966,
+        "merges": 5001,
+        "authors": 185
+      },
+      "2018": {
+        "commits": 5145,
+        "merges": 3825,
+        "authors": 207
+      },
+      "2019": {
+        "commits": 5613,
+        "merges": 4160,
+        "authors": 229
+      },
+      "2020": {
+        "commits": 10567,
+        "merges": 8932,
+        "authors": 265
+      },
+      "2021": {
+        "commits": 10037,
+        "merges": 8268,
+        "authors": 286
+      },
+      "2022": {
+        "commits": 10454,
+        "merges": 8677,
+        "authors": 327
+      },
+      "2023": {
+        "commits": 13460,
+        "merges": 11483,
+        "authors": 353
+      },
+      "2024": {
+        "commits": 5107,
+        "merges": 3790,
+        "authors": 290
+      },
+      "2025": {
+        "commits": 530,
+        "merges": 361,
+        "authors": 78
+      }
+    },
+    "Build": {
+      "2008": {
+        "commits": 20,
+        "merges": 2,
+        "authors": 14
+      },
+      "2009": {
+        "commits": 1888,
+        "merges": 1038,
+        "authors": 108
+      },
+      "2010": {
+        "commits": 2480,
+        "merges": 1277,
+        "authors": 116
+      },
+      "2011": {
+        "commits": 3498,
+        "merges": 1908,
+        "authors": 113
+      },
+      "2012": {
+        "commits": 3811,
+        "merges": 2308,
+        "authors": 128
+      },
+      "2013": {
+        "commits": 3702,
+        "merges": 2299,
+        "authors": 131
+      },
+      "2014": {
+        "commits": 6208,
+        "merges": 4730,
+        "authors": 187
+      },
+      "2015": {
+        "commits": 5743,
+        "merges": 4486,
+        "authors": 204
+      },
+      "2016": {
+        "commits": 7188,
+        "merges": 5919,
+        "authors": 199
+      },
+      "2017": {
+        "commits": 7910,
+        "merges": 6374,
+        "authors": 198
+      },
+      "2018": {
+        "commits": 7996,
+        "merges": 5936,
+        "authors": 245
+      },
+      "2019": {
+        "commits": 8552,
+        "merges": 6643,
+        "authors": 269
+      },
+      "2020": {
+        "commits": 9856,
+        "merges": 8406,
+        "authors": 249
+      },
+      "2021": {
+        "commits": 8554,
+        "merges": 7066,
+        "authors": 210
+      },
+      "2022": {
+        "commits": 8137,
+        "merges": 6750,
+        "authors": 230
+      },
+      "2023": {
+        "commits": 10309,
+        "merges": 8598,
+        "authors": 261
+      },
+      "2024": {
+        "commits": 7189,
+        "merges": 5166,
+        "authors": 270
+      },
+      "2025": {
+        "commits": 823,
+        "merges": 514,
+        "authors": 82
+      }
+    },
+    "TV": {
+      "2014": {
+        "commits": 616,
+        "merges": 316,
+        "authors": 13
+      },
+      "2015": {
+        "commits": 8,
+        "merges": 0,
+        "authors": 2
+      },
+      "2016": {
+        "commits": 113,
+        "merges": 79,
+        "authors": 13
+      },
+      "2017": {
+        "commits": 84,
+        "merges": 55,
+        "authors": 15
+      },
+      "2018": {
+        "commits": 513,
+        "merges": 90,
+        "authors": 22
+      },
+      "2019": {
+        "commits": 1742,
+        "merges": 1455,
+        "authors": 16
+      },
+      "2020": {
+        "commits": 323,
+        "merges": 274,
+        "authors": 14
+      },
+      "2021": {
+        "commits": 141,
+        "merges": 117,
+        "authors": 14
+      },
+      "2022": {
+        "commits": 131,
+        "merges": 74,
+        "authors": 10
+      },
+      "2023": {
+        "commits": 167,
+        "merges": 137,
+        "authors": 18
+      },
+      "2024": {
+        "commits": 47,
+        "merges": 31,
+        "authors": 11
+      },
+      "2025": {
+        "commits": 5,
+        "merges": 3,
+        "authors": 2
+      }
+    },
+    "Automotive": {
+      "2015": {
+        "commits": 70,
+        "merges": 5,
+        "authors": 10
+      },
+      "2016": {
+        "commits": 837,
+        "merges": 366,
+        "authors": 39
+      },
+      "2017": {
+        "commits": 1288,
+        "merges": 764,
+        "authors": 72
+      },
+      "2018": {
+        "commits": 1714,
+        "merges": 1132,
+        "authors": 85
+      },
+      "2019": {
+        "commits": 4279,
+        "merges": 3061,
+        "authors": 161
+      },
+      "2020": {
+        "commits": 14970,
+        "merges": 13140,
+        "authors": 185
+      },
+      "2021": {
+        "commits": 11031,
+        "merges": 8798,
+        "authors": 141
+      },
+      "2022": {
+        "commits": 14160,
+        "merges": 11377,
+        "authors": 208
+      },
+      "2023": {
+        "commits": 13438,
+        "merges": 10955,
+        "authors": 159
+      },
+      "2024": {
+        "commits": 3270,
+        "merges": 1799,
+        "authors": 162
+      },
+      "2025": {
+        "commits": 42,
+        "merges": 30,
+        "authors": 18
+      }
+    },
+    "AI/ML": {
+      "2012": {
+        "commits": 1,
+        "merges": 0,
+        "authors": 1
+      },
+      "2017": {
+        "commits": 953,
+        "merges": 676,
+        "authors": 17
+      },
+      "2018": {
+        "commits": 1723,
+        "merges": 938,
+        "authors": 31
+      },
+      "2019": {
+        "commits": 3236,
+        "merges": 2196,
+        "authors": 38
+      },
+      "2020": {
+        "commits": 4437,
+        "merges": 3776,
+        "authors": 37
+      },
+      "2021": {
+        "commits": 2249,
+        "merges": 1874,
+        "authors": 31
+      },
+      "2022": {
+        "commits": 939,
+        "merges": 817,
+        "authors": 33
+      },
+      "2023": {
+        "commits": 1198,
+        "merges": 1150,
+        "authors": 18
+      },
+      "2024": {
+        "commits": 66,
+        "merges": 46,
+        "authors": 14
+      },
+      "2025": {
+        "commits": 8,
+        "merges": 6,
+        "authors": 4
+      }
+    }
+  },
+  "repoForCat": {
+    "Core OS": "system/core",
+    "Native": "bionic",
+    "Runtime/ART": "art",
+    "Framework": "frameworks/base",
+    "Graphics": "frameworks/native",
+    "Media": "frameworks/av",
+    "Connectivity": "packages/modules/Connectivity",
+    "Apps": "packages/apps/Settings",
+    "Security": "system/security",
+    "Kernel/HAL": "hardware/interfaces",
+    "Build": "build",
+    "TV": "packages/apps/TV",
+    "Automotive": "packages/services/Car",
+    "AI/ML": "packages/modules/NeuralNetworks"
+  },
+  "structuralOnly": [
+    "IoT/Things",
+    "Wear"
+  ]
+}

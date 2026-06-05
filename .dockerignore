@@ -1,0 +1,6 @@
+data_raw/
+.git/
+doc/
+scripts/
+*.md
+.dev_start_time

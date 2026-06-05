@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Android Civilization Flow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000000;
+    overflow: hidden;
+    font-family: "Helvetica Neue", "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  }
+  #viewport {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    background: #000;
+  }
+  #stage {
+    position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1920px;
+    background: #000;
+    transform-origin: 0 0;   /* scale from top-left, then translate to center */
+    overflow: hidden;
+  }
+  #scene { position: absolute; inset: 0; display: block; }
+
+  /* ---- Title telop (hook) ---- */
+  #titleWrap {
+    position: absolute; left: 48px; top: 70px; right: 96px;
+    z-index: 30; pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  #title {
+    font-size: 76px; font-weight: 900; line-height: 1.05;
+    color: #eafff3;
+    letter-spacing: -1px;
+    text-shadow: 0 0 22px rgba(61,220,132,0.85), 0 0 6px rgba(61,220,132,0.9);
+  }
+  #title .accent { color: #3ddc84; }
+  #subtitle {
+    margin-top: 14px; font-size: 30px; font-weight: 700;
+    color: #bfe8d2; letter-spacing: 1px;
+    text-shadow: 0 0 12px rgba(61,220,132,0.5);
+  }
+
+  /* ---- Mid telop ---- */
+  #midTelop {
+    position: absolute; left: 48px; top: 120px; right: 96px;
+    z-index: 28; pointer-events: none; opacity: 0;
+    font-size: 58px; font-weight: 900; color: #fff;
+    line-height: 1.08; letter-spacing: -0.5px;
+    text-shadow: 0 0 20px rgba(61,220,132,0.85);
+    transition: opacity 0.4s ease;
+  }
+  /* per-period explanatory subtitle, overlaid on the lower part of the top graph */
+  #topCaption {
+    position: absolute; left: 60px; right: 60px; top: 784px; z-index: 27;
+    pointer-events: none; opacity: 0; text-align: center;
+    font-size: 29px; font-weight: 800; color: #eafff3;
+    line-height: 1.25; letter-spacing: 0.5px;
+    background: rgba(2, 12, 8, 0.58);
+    border: 1px solid rgba(61, 220, 132, 0.32);
+    border-radius: 12px; padding: 9px 18px;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    transition: opacity 0.35s ease;
+  }
+  #topCaption b { color: #7fe3b0; font-weight: 900; }
+
+  /* ---- HUD ---- */
+  #hud {
+    position: absolute; left: 44px; top: 928px; z-index: 25;
+    pointer-events: none; display: flex; flex-direction: column; gap: 8px;
+  }
+  .hudYear {
+    font-size: 92px; font-weight: 900; color: #3ddc84; line-height: 0.9;
+    text-shadow: 0 0 26px rgba(61,220,132,0.9);
+    font-variant-numeric: tabular-nums;
+  }
+  .hudRow { display: flex; gap: 30px; flex-wrap: wrap; }
+  .hudCell { min-width: 150px; }
+  .hudLabel {
+    font-size: 16px; font-weight: 700; letter-spacing: 2px;
+    color: #6fcf97; text-transform: uppercase;
+  }
+  .hudVal {
+    font-size: 34px; font-weight: 800; color: #eafff3;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(61,220,132,0.45);
+  }
+  .hudVal .unit { font-size: 16px; color: #8fdfb1; font-weight: 700; margin-left: 4px; }
+  .bar {
+    margin-top: 6px; width: 220px; height: 12px; border-radius: 6px;
+    background: rgba(61,220,132,0.12); overflow: hidden;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.6);
+  }
+  .barFill { height: 100%; width: 0%; border-radius: 6px; }
+
+  /* section labels on canvas-side */
+  .secLabel {
+    position: absolute; z-index: 22; left: 44px;
+    font-size: 18px; font-weight: 800; letter-spacing: 3px;
+    color: rgba(190,232,210,0.7); text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+  }
+  #secTop { top: 206px; }
+  #secBot { top: 1006px; left: 600px; }
+  /* bottom-section identity (Japanese) + element legend */
+  .secLabel.jp { text-transform: none; letter-spacing: 1px; }
+  #secBotSub {
+    position: absolute; z-index: 22; left: 600px; top: 1032px;
+    font-size: 16px; font-weight: 700; color: rgba(150,215,180,0.78);
+    text-shadow: 0 0 8px rgba(0,0,0,0.85);
+  }
+  #botLegend {
+    position: absolute; z-index: 23; left: 44px; top: 1010px; width: 974px;
+    display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: 6px 18px; pointer-events: none;
+    background: rgba(2, 14, 8, 0.5);
+    border: 1px solid rgba(61, 220, 132, 0.26);
+    border-radius: 12px; padding: 8px 16px;
+  }
+  #botLegend .ttl {
+    font-size: 15px; font-weight: 800; letter-spacing: 1px;
+    color: rgba(130,205,168,0.9);
+  }
+  .blItem { display: flex; align-items: center; gap: 8px; }
+  .blGlyph {
+    text-align: center; font-size: 17px; font-weight: 900; color: #3ddc84;
+    text-shadow: 0 0 8px rgba(61,220,132,0.8);
+  }
+  .blText {
+    font-size: 16px; font-weight: 700; color: #d6f3e3;
+    text-shadow: 0 0 7px rgba(0,0,0,0.9);
+  }
+  .blText b { color: #8fe9bb; font-weight: 800; }
+
+  /* event ticker */
+  #eventTick {
+    position: absolute; z-index: 24; right: 44px; top: 210px;
+    font-size: 23px; font-weight: 800; color: #ffd86b;
+    letter-spacing: 0.5px; text-align: right;
+    text-shadow: 0 0 14px rgba(255,180,0,0.7);
+  }
+  #eventTick .dot {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    background: #ffd86b; margin-right: 12px; vertical-align: middle;
+    box-shadow: 0 0 14px 3px rgba(255,200,60,0.9);
+  }
+
+  /* ---- Legend (ecosystem) ---- */
+  #legend {
+    position: absolute; left: 80px; top: 300px; z-index: 24;
+    display: flex; flex-direction: column; gap: 9px; align-items: flex-start;
+    pointer-events: none;
+  }
+  .legItem { display: flex; align-items: center; gap: 9px; opacity: 0.35; transition: opacity 0.5s; }
+  .legItem.on { opacity: 1; }
+  .legSwatch { width: 18px; height: 18px; border-radius: 4px; box-shadow: 0 0 10px currentColor; }
+  .legText { font-size: 22px; font-weight: 800; color: #eafff3; text-shadow: 0 0 8px rgba(0,0,0,0.8); }
+
+  /* ---- Intro overlay ---- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 26px; pointer-events: none; opacity: 0;
+    transition: opacity 0.5s ease;
+    padding: 0 70px;
+  }
+  #intro .card {
+    background: rgba(4, 20, 12, 0.74);
+    border: 2px solid rgba(61,220,132,0.55);
+    border-radius: 26px; padding: 40px 46px; width: 100%;
+    box-shadow: 0 0 50px rgba(61,220,132,0.35), inset 0 0 40px rgba(61,220,132,0.08);
+    backdrop-filter: blur(2px);
+  }
+  #intro .ititle {
+    font-size: 40px; font-weight: 900; color: #3ddc84; margin-bottom: 22px;
+    letter-spacing: 1px; text-shadow: 0 0 16px rgba(61,220,132,0.7);
+  }
+  #intro .irow { font-size: 38px; font-weight: 800; color: #eafff3; margin: 14px 0; line-height: 1.25; }
+  #intro .irow .tag { color: #3ddc84; }
+  #intro .legendMap {
+    margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(61,220,132,0.3);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px;
+  }
+  #intro .lmap { font-size: 27px; font-weight: 700; color: #bfe8d2; }
+  #intro .lmap b { color: #ffd86b; font-weight: 900; }
+
+  /* ---- CTA overlay ---- */
+  #cta .ctaInner {
+    width: 100%;
+    background: rgba(4, 18, 11, 0.82);
+    border: 2px solid rgba(61,220,132,0.6);
+    border-radius: 28px; padding: 54px 48px;
+    box-shadow: 0 0 60px rgba(61,220,132,0.45);
+    text-align: center;
+  }
+  #cta .big {
+    font-size: 66px; font-weight: 900; color: #fff; line-height: 1.1;
+    text-shadow: 0 0 24px rgba(61,220,132,0.85); margin-bottom: 26px;
+  }
+  #cta .q {
+    font-size: 46px; font-weight: 900; color: #3ddc84; margin-bottom: 14px;
+    text-shadow: 0 0 18px rgba(61,220,132,0.8);
+  }
+  #cta .q2 { font-size: 34px; font-weight: 800; color: #ffd86b; text-shadow: 0 0 14px rgba(255,180,0,0.6); }
+
+  .hidden { opacity: 0 !important; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="scene" width="1080" height="1920"></canvas>
+
+    <div class="secLabel" id="secTop">Active Android Devices</div>
+
+    <div id="botLegend">
+      <div class="blItem"><span class="blGlyph">▬</span><span class="blText"><b>色の帯</b> ＝ カテゴリ別の開発文明</span></div>
+      <div class="blItem"><span class="blGlyph">↕</span><span class="blText"><b>帯の太さ</b> ＝ その年の commit 量</span></div>
+      <div class="blItem"><span class="blGlyph">╱</span><span class="blText"><b>白い折れ線</b> ＝ contributor/年（人口）</span></div>
+      <div class="blItem"><span class="blGlyph">｜</span><span class="blText"><b>縦線</b> ＝ release ／ OS名</span></div>
+    </div>
+
+    <div id="titleWrap">
+      <div id="title">Android はどう<br><span class="accent">世界OS</span>になった？</div>
+      <div id="subtitle">スマホから、TV・車・時計・IoT へ広がる文明</div>
+    </div>
+
+    <div id="midTelop"></div>
+    <div id="topCaption"></div>
+
+    <div id="legend"></div>
+
+    <div id="eventTick"><span class="dot"></span><span id="eventName">Android 1.0</span></div>
+
+    <div id="hud">
+      <div class="hudRow">
+        <div class="hudCell">
+          <div class="hudLabel">repos (AOSP)</div>
+          <div class="hudVal"><span id="hRepo">1,045</span></div>
+        </div>
+        <div class="hudCell">
+          <div class="hudLabel">commits（累積）</div>
+          <div class="hudVal"><span id="hMrg">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intro overlay -->
+    <div class="overlay" id="intro">
+      <div class="card">
+        <div class="irow"><span class="tag">上段</span> ＝ アクティブ端末数（実数）</div>
+        <div class="irow"><span class="tag">下段</span> ＝ AOSP 開発文明の大河</div>
+        <div class="legendMap">
+          <div class="lmap"><b>色の帯</b> = カテゴリ別の文明</div>
+          <div class="lmap"><b>帯の太さ</b> = commit 量</div>
+          <div class="lmap"><b>白い折れ線</b> = contributor/年</div>
+          <div class="lmap"><b>縦線</b> = release / OS名</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA overlay -->
+    <div class="overlay" id="cta">
+      <div class="ctaInner">
+        <div class="big">世界中のデバイスを<br>支える文明</div>
+        <div class="q">あなたの端末も Android？</div>
+        <div class="q2">次はどの OS 文明を見る？ → コメントで</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Android Civilization Flow
+   - Top: Android ecosystem growth (symbolic stacked area)
+   - Bottom: AOSP development civilization (light river / flow)
+   Data: symbolic, based on the real Android release timeline.
+   ============================================================ */
+
+/* ---- inline fallback data (mirrors src/data/android-timeline.json) ---- */
+const FALLBACK_DATA = {
+  ecosystemKeys: ["smartphone", "tablet", "tv", "automotive", "watch", "iot"],
+  domainKeys: ["coreOS", "runtime", "native", "media", "automotive", "tv", "aiml"],
+  frames: [
+    { year: 2008, label: "Android 1.0", ecosystem: [8,0,0,0,0,0], domains: [20,8,15,10,0,0,0] },
+    { year: 2009, label: "Cupcake / Eclair", ecosystem: [18,0,0,0,0,0], domains: [28,10,20,16,0,0,0] },
+    { year: 2010, label: "Froyo / Gingerbread", ecosystem: [30,4,0,0,0,0], domains: [38,12,26,22,0,0,0] },
+    { year: 2011, label: "Honeycomb / ICS", ecosystem: [42,12,0,0,0,0], domains: [46,14,32,28,0,0,0] },
+    { year: 2012, label: "Jelly Bean", ecosystem: [52,18,3,0,0,0], domains: [54,18,38,34,0,5,0] },
+    { year: 2013, label: "KitKat", ecosystem: [60,22,6,0,2,0], domains: [60,24,44,40,0,10,0] },
+    { year: 2014, label: "Lollipop / TV / Auto / Wear", ecosystem: [66,25,14,8,10,0], domains: [66,55,50,46,18,28,4] },
+    { year: 2015, label: "Marshmallow / Brillo", ecosystem: [70,26,20,12,16,6], domains: [70,60,54,50,26,34,8] },
+    { year: 2016, label: "Nougat / Things", ecosystem: [73,26,26,16,20,12], domains: [74,64,58,54,32,40,14] },
+    { year: 2017, label: "Oreo / AAOS", ecosystem: [76,25,32,22,24,18], domains: [78,68,62,58,44,48,24] },
+    { year: 2018, label: "Pie / NNAPI", ecosystem: [78,24,38,28,28,24], domains: [82,72,66,62,52,54,38] },
+    { year: 2019, label: "Android 10", ecosystem: [80,23,44,34,32,30], domains: [85,75,69,65,58,60,46] },
+    { year: 2020, label: "Android 11", ecosystem: [82,24,52,40,36,38], domains: [88,78,72,68,64,66,54] },
+    { year: 2021, label: "Android 12", ecosystem: [84,25,58,48,40,46], domains: [90,80,74,70,72,72,62] },
+    { year: 2022, label: "Android 13", ecosystem: [86,26,64,56,44,54], domains: [92,82,76,72,78,78,70] },
+    { year: 2023, label: "Android 14 / on-device AI", ecosystem: [88,27,70,64,47,62], domains: [94,85,78,74,82,82,84] },
+    { year: 2024, label: "Android 15 / Gemini Nano", ecosystem: [90,28,76,72,50,70], domains: [96,88,80,76,86,86,92] },
+    { year: 2025, label: "Android 16", ecosystem: [92,29,82,80,53,78], domains: [98,90,82,78,90,90,97] },
+    { year: 2026, label: "on-device intelligence", ecosystem: [94,30,86,86,55,84], domains: [100,92,84,80,94,94,100] }
+  ]
+};
+
+const DOMAIN_LABELS = ["Core OS","Runtime","Native","Media","Automotive","TV","AI/ML"];
+
+/* REAL: active/activated Android devices (billions). Milestone years are
+   Google's official announcements; in-between years are linearly interpolated.
+   2011:100M, 2012:500M, 2013:1B activated → 2014:1B MAU, 2015:1.4B, 2017:2B,
+   2019:2.5B, 2021:3B active. No higher official figure since → held at 3B.
+   Sources noted in doc/data-notes.md. */
+const ACTIVE_DEVICES = [
+  [2008,0.001],[2009,0.006],[2010,0.050],[2011,0.100],[2012,0.500],
+  [2013,1.000],[2014,1.000],[2015,1.400],[2016,1.700],[2017,2.000],
+  [2018,2.250],[2019,2.500],[2020,2.750],[2021,3.000],[2022,3.000],
+  [2023,3.000],[2024,3.000],[2025,3.000],[2026,3.000]
+];
+const DEV_MAX = 3.3;                                  // Y-axis max (billions, headroom)
+const DEV_MILESTONES = [2011,2012,2013,2015,2017,2019,2021]; // officially announced years
+function activeDevAt(yearF){
+  const a = ACTIVE_DEVICES;
+  if (yearF <= a[0][0]) return a[0][1];
+  for (let i=1;i<a.length;i++){
+    if (yearF <= a[i][0]){ const f=(yearF-a[i-1][0])/(a[i][0]-a[i-1][0]); return lerp(a[i-1][1],a[i][1],f); }
+  }
+  return a[a.length-1][1];
+}
+function fmtDevices(v){ const oku=v*10; return (oku>=1?Math.round(oku):oku.toFixed(1))+"億台"; }
+
+/* "round-number" milestones -> dramatic impact FX (shockwave + flash + shake) */
+const TOP_MILES = [[2013,"10億台 突破"],[2017,"20億台 突破"],[2021,"30億台 突破"]];
+let BOT_MILES = [];   // computed from real contributor data at load
+function mileI(yearF, my){ return clamp(1 - Math.abs(yearF-my)/0.7, 0, 1); }
+function strongestMile(yearF, list){
+  let best={I:0,label:""};
+  for (const [my,label] of list){ const I=mileI(yearF,my); if (I>best.I) best={I,label}; }
+  return best;
+}
+function drawMileFX(px, py, I, label, hue){
+  if (I<=0.02) return;
+  const age = 1 - I;
+  ctx.save();
+  // expanding shockwave rings
+  for (let r=0;r<3;r++){
+    const a = I*(1 - r*0.3); if (a<=0) continue;
+    const rad = 12 + (age + r*0.16)*150;
+    ctx.strokeStyle = `hsla(${hue},92%,72%,${(a*0.85).toFixed(3)})`;
+    ctx.lineWidth = 2 + 3*I;
+    ctx.shadowColor = `hsla(${hue},92%,66%,${a})`; ctx.shadowBlur = 18*I;
+    ctx.beginPath(); ctx.arc(px,py,rad,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  // radial spikes
+  ctx.strokeStyle = `hsla(${hue},96%,82%,${I})`; ctx.lineWidth = 2.5;
+  for (let k=0;k<10;k++){ const ang=k/10*Math.PI*2 + age*0.6, r0=14+age*40, r1=r0+30*I;
+    ctx.beginPath(); ctx.moveTo(px+Math.cos(ang)*r0, py+Math.sin(ang)*r0); ctx.lineTo(px+Math.cos(ang)*r1, py+Math.sin(ang)*r1); ctx.stroke(); }
+  // popping "○○ 突破" label
+  const sz = 30 + 18*I;
+  ctx.font = `900 ${sz.toFixed(0)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = `rgba(255,255,255,${(0.55+0.45*I).toFixed(2)})`;
+  ctx.shadowColor = `hsla(${hue},96%,62%,${I})`; ctx.shadowBlur = 22*I;
+  ctx.fillText(label, clamp(px, 220, W-220), py - 46 - 16*I);
+  ctx.restore();
+}
+
+/* ---------- layout ---------- */
+const W = 1080, H = 1920;
+const TOP = { x0: 60, x1: 1018, y0: 250, y1: 858 };   // ecosystem panel
+const BOT = { x0: 0,  x1: 1080, y0: 1000, y1: 1920 }; // flow panel
+const YEAR_MIN = 2008, YEAR_MAX = 2026;
+
+/* ---------- timeline (loop) ---------- */
+const HOOK_END = 3.0;     // 0-3    : full-state hook + title (time frozen)
+const INTRO_END = 6.4;    // 3-6.4  : intro overlay (time still frozen)
+const SWEEP_START = 6.8;  // sweep begins ONLY after the intro messages clear
+const SWEEP_END = 32.4;   // sweep of years ends (keeps the ~25.6s sweep pace)
+const CTA_START = 32.8;
+const LOOP_LEN = 37.0;
+
+let DATA = FALLBACK_DATA;
+let frames = DATA.frames;
+
+/* ---------- canvas ---------- */
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+(function setupDPR(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+})();
+
+/* fit stage to viewport: always fill the full width (9:16 kept), centered
+   vertically. Uses transform-origin:0 0 + explicit translate so it never
+   depends on flexbox overflow centering (which left black side bars). */
+function fit(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = vw / W;                 // fill width
+  const ty = (vh - H * s) / 2;      // center vertically (may be negative on wide windows)
+  document.getElementById("stage").style.transform =
+    "translate(0px," + ty + "px) scale(" + s + ")";
+}
+window.addEventListener("resize", fit); fit();
+
+/* ---------- helpers ---------- */
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const smooth = t=>t*t*(3-2*t);
+function easeOut(t){ return 1-Math.pow(1-t,3); }
+
+/* interpolate a frame array at fractional year */
+function sampleArr(getter, yearF){
+  const idx = clamp(yearF - YEAR_MIN, 0, frames.length-1);
+  const i0 = Math.floor(idx), i1 = Math.min(i0+1, frames.length-1);
+  const f = idx - i0;
+  const a = getter(frames[i0]), b = getter(frames[i1]);
+  return a.map((v,k)=>lerp(v, b[k], f));
+}
+
+/* ---------- AOSP development network graph (bottom) ----------
+   See doc/flow-representation.md. Horizontal time axis (shared with the top:
+   2008->current year stretched to full width). ~16 category lanes branch off a
+   central Core-OS mainline at their inception year; short ephemeral feature
+   branches fork & merge back (churn). Background repo "dust" + HUD counters
+   hint at the true 1000+ multi-repo scale. */
+const dust = [];                              // background repo dust (the unseen 1000+)
+let curDom = new Array(7).fill(0);            // current domain activity (0-100)
+function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+
+// shared time->x with the top panel (2008..current stretched across width)
+const GX0 = 60, GX1 = 1018;                   // same X range as TOP
+const GY0 = 1110, GY1 = 1896;                 // river band, raised up to fill freed HUD space
+const NSLOT = 14;
+function slotY(s){ return lerp(GY0, GY1, s/(NSLOT-1)); }
+// FIXED time axis: 2008..2026 always spans the full width (data fills in
+// left->right as the sweep advances; the axis itself never rescales).
+function xOf(year){ return lerp(GX0, GX1, clamp((year-YEAR_MIN)/(YEAR_MAX-YEAR_MIN), 0, 1)); }
+const MAIN_SLOT = 8;
+const MAIN_Y = ()=>slotY(MAIN_SLOT);
+
+// display config for the lanes (slot + hue). Inception + activity come from
+// real AOSP git data (aosp-real.json); symbolic fallback if not loaded.
+// Wear / IoT-Things are omitted (no representative repo in AOSP platform).
+// distinct hue per category (spread across the wheel; neighbours strongly contrast)
+const CATS = [
+  { name:"Build",        slot:0,  hue:0,   fbInc:2008 },
+  { name:"Security",     slot:1,  hue:180, fbInc:2012 },
+  { name:"AI/ML",        slot:2,  hue:26,  fbInc:2012 },
+  { name:"TV",           slot:3,  hue:206, fbInc:2014 },
+  { name:"Automotive",   slot:4,  hue:51,  fbInc:2015 },
+  { name:"Apps",         slot:5,  hue:231, fbInc:2008 },
+  { name:"Connectivity", slot:6,  hue:77,  fbInc:2008 },
+  { name:"Framework",    slot:7,  hue:257, fbInc:2008 },
+  { name:"Core OS",      slot:8,  hue:103, fbInc:2008, main:true },
+  { name:"Native",       slot:9,  hue:283, fbInc:2008 },
+  { name:"Runtime/ART",  slot:10, hue:129, fbInc:2011 },
+  { name:"Graphics",     slot:11, hue:309, fbInc:2008 },
+  { name:"Media",        slot:12, hue:154, fbInc:2008 },
+  { name:"Kernel/HAL",   slot:13, hue:334, fbInc:2016 }
+];
+
+/* ---- real AOSP data (aosp-real.json), wired in at load ---- */
+let AOSP = null;                 // raw json
+let reposSeries = [];            // [{year, repos}] real repo counts
+let gMaxYearC = 1, gMaxSqrtTot = 1, gTotalMerges = 1;
+function applyRealData(json){
+  AOSP = json;
+  reposSeries = (json.reposByYear||[]).map(r=>({year:r.year, repos:r.repos}));
+  const act = json.activityByCat || {};
+  let maxYearC = 1, maxSqrt = 1;
+  for (const c of CATS){
+    const by = act[c.name];
+    if (by){
+      const years = Object.keys(by).map(Number).sort((a,b)=>a-b);
+      c.inc = years[0];
+      c.byYear = by;
+      c.maxC = Math.max(...years.map(y=>by[y].commits));
+      c.total = years.reduce((s,y)=>s+by[y].commits,0);
+      maxYearC = Math.max(maxYearC, c.maxC);
+      maxSqrt = Math.max(maxSqrt, Math.sqrt(c.total));
+    } else {
+      c.inc = c.fbInc; c.byYear = null; c.maxC = 1; c.total = 1;
+    }
+  }
+  gMaxYearC = maxYearC; gMaxSqrtTot = maxSqrt;
+  // total real merges (for cumulative HUD counter)
+  let tm = 0;
+  for (const cat of Object.values(act)) for (const v of Object.values(cat)) tm += v.merges;
+  gTotalMerges = Math.max(tm, 1);
+  // max yearly total commits across all lanes (for real Dev Energy)
+  let mYearSum = 1;
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y++){
+    let s=0; for (const c of CATS){ if (c.byYear && c.byYear[y]) s += c.byYear[y].commits; }
+    mYearSum = Math.max(mYearSum, s);
+  }
+  gMaxYearSum = mYearSum;
+  // detect the last reliable year: the git mirror lags, so the most recent
+  // 1-2 years are partial (commits collapse). Trim that tail so the river
+  // holds its full present width instead of fake-collapsing at the edge.
+  const yearSum = {};
+  for (const c of CATS){ if(!c.byYear) continue;
+    for (const y in c.byYear){ const yn=+y; if(yn>=YEAR_MIN) yearSum[yn]=(yearSum[yn]||0)+c.byYear[y].commits; } }
+  const maxYS = Math.max(...Object.values(yearSum), 1);
+  let ry = YEAR_MIN;
+  for (const y of Object.keys(yearSum).map(Number).sort((a,b)=>a-b)){
+    if (yearSum[y] >= 0.5*maxYS) ry = y;   // last year with a full-looking commit volume
+  }
+  gReliableYear = ry;
+  // contributors (authors) stay near-complete a year longer than commits do
+  // (author count saturates early in a year), so give the contributor line its
+  // OWN reliable year — typically one year later than the commit one.
+  const authSum = {};
+  for (const c of CATS){ if(!c.byYear) continue;
+    for (const y in c.byYear){ const yn=+y; if(yn>=YEAR_MIN) authSum[yn]=(authSum[yn]||0)+c.byYear[y].authors; } }
+  const maxAS = Math.max(...Object.values(authSum), 1);
+  let ray = YEAR_MIN;
+  for (const y of Object.keys(authSum).map(Number).sort((a,b)=>a-b)){
+    if (authSum[y] >= 0.5*maxAS) ray = y;
+  }
+  gReliableAuthorYear = ray;
+  // streamgraph scaling: max yearly total of compressed commit widths
+  let mStream = 1;
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y++){
+    let s=0; for (const c of CATS){ if (c.inc<=y) s += streamVal(c,y); }
+    mStream = Math.max(mStream, s);
+  }
+  gMaxStreamTotal = mStream;
+  // peak total contributors/year (scale for the contributor time-series line)
+  let mC = 1;
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y++) mC = Math.max(mC, authorsAt(y));
+  gMaxContribYear = mC;
+  // round-number contributor milestones -> the year each is first crossed
+  BOT_MILES = [];
+  for (const th of [1000,2000,3000]){
+    let cy=null;
+    for (let y=YEAR_MIN; y<=gReliableAuthorYear; y+=0.05){ if (contribAt(y) >= th){ cy=y; break; } }
+    if (cy!=null) BOT_MILES.push([Math.round(cy*20)/20, th.toLocaleString("en-US")+"人 突破"]);
+  }
+}
+let gMaxYearSum = 1;
+let gMaxStreamTotal = 8, gReliableYear = YEAR_MAX, gReliableAuthorYear = YEAR_MAX, gMaxContribYear = 3600;
+function energyAt(cur){ // real dev energy 0..1 = total commits this year / peak year
+  if (!AOSP) return null;
+  let s=0; for (const c of CATS) s += metricAt(c,"commits",cur);
+  return clamp(s/gMaxYearSum, 0, 1);
+}
+// symbolic fallback inception until real data loads
+for (const c of CATS){ c.inc = c.fbInc; }
+
+// interpolate a metric at fractional year for a lane. The git mirror lags, so
+// the most recent 1-2 years are partial; hold the last reliable year's value
+// rather than collapsing at the leading edge (commits drive river width).
+function metricAt(c, key, cur){
+  if (!c.byYear) return cur>=c.inc ? 0.5 : 0;
+  const q = Math.min(cur, gReliableYear);
+  const y0=Math.floor(q), y1=y0+1, f=q-y0;
+  const a=c.byYear[y0]?c.byYear[y0][key]:0, b=c.byYear[y1]?c.byYear[y1][key]:a;
+  return lerp(a,b,f);
+}
+function reposAt(cur){
+  if (!reposSeries.length) return Math.round(lerp(8,1045,clamp((cur-YEAR_MIN)/(YEAR_MAX-YEAR_MIN),0,1)));
+  let prev=reposSeries[0];
+  for (const r of reposSeries){
+    if (r.year===cur) return r.repos;
+    if (r.year>cur){ const f=(cur-prev.year)/Math.max(r.year-prev.year,1); return Math.round(lerp(prev.repos,r.repos,clamp(f,0,1))); }
+    prev=r;
+  }
+  return prev.repos;
+}
+function mergesUpTo(cur){ // cumulative real merges across lanes up to year
+  let m=0;
+  for (const c of CATS){ if(!c.byYear) continue;
+    for (const y in c.byYear){ if (Number(y) <= cur) m += c.byYear[y].merges; } }
+  return m;
+}
+// stream band width for a category at fractional year (commits, mildly
+// compressed so dominant repos don't swamp the smaller civilisations)
+function streamVal(c, cur){
+  if (cur < c.inc) return 0;
+  const cm = c.byYear ? metricAt(c,"commits",cur) : 1;  // symbolic flat fallback
+  return Math.pow(Math.max(cm,0), 0.78);
+}
+// total contributors/year, holding the last reliable AUTHOR year (2024) for the
+// partial tail. Real movement is shown through that year; beyond it is held.
+function contribAt(cur){
+  const q = Math.min(cur, gReliableAuthorYear);
+  let v = 0;
+  for (const c of CATS){
+    if (!c.byYear || c.inc > q) continue;
+    const y0=Math.floor(q), y1=y0+1, f=q-y0;
+    const a=c.byYear[y0]?c.byYear[y0].authors:0, b=c.byYear[y1]?c.byYear[y1].authors:a;
+    v += lerp(a,b,f);
+  }
+  return v;
+}
+function authorsAt(cur){ return Math.round(contribAt(cur)); }
+function commitsUpTo(cur){ // cumulative real commits up to year (civilisation total)
+  let s=0;
+  for (const c of CATS){ if(!c.byYear) continue;
+    for (const y in c.byYear){ if (Number(y) <= cur) s += c.byYear[y].commits; } }
+  return s;
+}
+
+function initFlow(){
+  const rnd = mulberry32(0xD057);
+  dust.length=0;
+  for(let i=0;i<320;i++){
+    dust.push({ x: 30 + rnd()*1020, y: GY0-30 + rnd()*(GY1-GY0+70),
+      ph: rnd()*6.28, sp: 0.5+rnd()*1.6, r: 0.5+rnd()*1.1 });
+  }
+}
+function spawnParticle(){} // (commits are drawn procedurally along lanes now)
+
+/* ---------- release bursts (vertical sync at the leading edge) ---------- */
+const bursts = [];
+function triggerBurst(x){
+  // vertical release flash at the current leading edge (fixed-axis position)
+  bursts.push({ x: (x==null ? GX1 : x), life: 1 });
+  // top panel pulse handled via global flash
+  flash = 1;
+}
+let flash = 0;
+let relPulse = 0;            // release "pop" for the top-right OS/product name
+let lastYearInt = YEAR_MIN;
+
+/* ---------- color for pressure ---------- */
+function flowColor(pressure, a){
+  // green(150) -> blue(195) calm; pressure pushes to red(0)
+  const hue = lerp(160, 0, Math.pow(pressure,1.1));
+  const sat = lerp(75, 95, pressure);
+  const lig = lerp(56, 60, pressure);
+  return `hsla(${hue},${sat}%,${lig}%,${a})`;
+}
+
+/* ============================================================
+   DRAW: top = REAL active Android devices (single area, billions)
+   ============================================================ */
+function drawEcosystem(yearF, leadGlow, t){
+  const cols = 90;
+  const panelW = TOP.x1-TOP.x0, panelH = TOP.y1-TOP.y0;
+  const baseY = TOP.y1;
+  const scaleY = (panelH*0.96) / DEV_MAX;
+
+  // sample the real active-devices curve 2008..current at FIXED x positions
+  const xs=[], ys=[];
+  for (let c=0;c<=cols;c++){
+    const yv = lerp(YEAR_MIN, yearF, c/cols);
+    xs.push(lerp(TOP.x0, TOP.x1, (yv-YEAR_MIN)/(YEAR_MAX-YEAR_MIN)));
+    ys.push(baseY - activeDevAt(yv)*scaleY);
+  }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(TOP.x0-4, TOP.y0-60, panelW+8, panelH+64); ctx.clip();
+
+  // faint year gridlines
+  ctx.lineWidth = 1;
+  for (let yr=YEAR_MIN; yr<=YEAR_MAX; yr+=2){
+    const x = lerp(TOP.x0,TOP.x1,(yr-YEAR_MIN)/(YEAR_MAX-YEAR_MIN));
+    ctx.strokeStyle = "rgba(61,220,132,0.07)";
+    ctx.beginPath(); ctx.moveTo(x,TOP.y0-40); ctx.lineTo(x,baseY); ctx.stroke();
+  }
+
+  // filled area (Android green) — layered gradients for depth
+  ctx.beginPath();
+  ctx.moveTo(xs[0], baseY);
+  for (let c=0;c<=cols;c++) ctx.lineTo(xs[c], ys[c]);
+  ctx.lineTo(xs[cols], baseY); ctx.closePath();
+  // 1) vertical depth gradient (bright crest -> deep fade)
+  const grad = ctx.createLinearGradient(0, TOP.y0-20, 0, baseY);
+  grad.addColorStop(0.00, "rgba(140,255,200,0.92)");
+  grad.addColorStop(0.35, "rgba(61,220,132,0.58)");
+  grad.addColorStop(0.72, "rgba(28,180,182,0.30)");
+  grad.addColorStop(1.00, "rgba(18,110,150,0.08)");
+  ctx.fillStyle = grad; ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = 20; ctx.fill(); ctx.shadowBlur = 0;
+  // 2) additive horizontal sheen (teal left -> green-glow right)
+  ctx.globalCompositeOperation = "lighter";
+  const hg = ctx.createLinearGradient(TOP.x0, 0, TOP.x1, 0);
+  hg.addColorStop(0.0, "rgba(20,190,210,0.10)");
+  hg.addColorStop(0.55, "rgba(61,220,132,0.03)");
+  hg.addColorStop(1.0, "rgba(150,255,190,0.18)");
+  ctx.fillStyle = hg; ctx.fill();
+  // 3) animated shimmer band travelling along the curve
+  const sweepX = TOP.x0 + (0.5 + 0.5*Math.sin(t*0.6)) * (TOP.x1-TOP.x0);
+  const sh = ctx.createLinearGradient(sweepX-120, 0, sweepX+120, 0);
+  sh.addColorStop(0, "rgba(200,255,230,0)");
+  sh.addColorStop(0.5, "rgba(210,255,235,0.16)");
+  sh.addColorStop(1, "rgba(200,255,230,0)");
+  ctx.fillStyle = sh; ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  // bright glowing top line
+  ctx.beginPath();
+  for (let c=0;c<=cols;c++){ if(c===0)ctx.moveTo(xs[c],ys[c]); else ctx.lineTo(xs[c],ys[c]); }
+  ctx.strokeStyle = "rgba(205,255,228,0.97)"; ctx.lineWidth = 3.4; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.shadowColor = "#7dffc0"; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+  // official-milestone markers (real announced figures)
+  for (const [my,mv] of ACTIVE_DEVICES){
+    if (my > yearF+0.001 || !DEV_MILESTONES.includes(my)) continue;
+    const mx = lerp(TOP.x0,TOP.x1,(my-YEAR_MIN)/(YEAR_MAX-YEAR_MIN));
+    const myy = baseY - mv*scaleY;
+    ctx.fillStyle = "rgba(234,255,243,0.95)";
+    ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(mx, myy, 3.2, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // leading edge cursor + head dot
+  const lead = xs[cols], topY = ys[cols];
+  ctx.strokeStyle = `rgba(234,255,243,${0.5+0.4*leadGlow})`;
+  ctx.lineWidth = 3; ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = 24*leadGlow;
+  ctx.beginPath(); ctx.moveTo(lead, topY-10); ctx.lineTo(lead, baseY); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.fillStyle = "#eafff3"; ctx.shadowColor = "#3ddc84"; ctx.shadowBlur = 26;
+  ctx.beginPath(); ctx.arc(lead, topY, 6+3*leadGlow, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+  // BIG real active-devices number at the leading point
+  const v = activeDevAt(yearF);
+  ctx.textBaseline = "alphabetic"; ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 7;
+  const rt = lead > TOP.x1 - 160;
+  ctx.textAlign = rt ? "right" : "left";
+  const ix = rt ? Math.min(lead - 14, TOP.x1 - 100) : clamp(lead + 14, TOP.x0, TOP.x1);
+  ctx.font = "900 34px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(234,255,243,0.99)";
+  ctx.fillText(fmtDevices(v), ix, topY - 14);
+  ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(165,222,190,0.92)";
+  ctx.fillText("アクティブ端末（実数）", ix, topY + 4);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+  drawTopAxes(yearF);            // X=year / Y=active devices (billions)
+  // dramatic impact when a round 億-台 milestone is hit (10/20/30億)
+  const tm = strongestMile(yearF, TOP_MILES);
+  if (tm.I>0.02) drawMileFX(lead, topY, tm.I, tm.label, 142);
+}
+
+/* top panel axes: X = fixed years (2008..2026), Y = active devices (billions). */
+function drawTopAxes(yearF){
+  const baseY = TOP.y1;
+  const scaleY = (TOP.y1-TOP.y0)*0.96 / DEV_MAX;
+  ctx.save();
+  ctx.textBaseline = "alphabetic";
+  // --- Y axis: active devices, 0 / 10億 / 20億 / 30億 ---
+  ctx.font = "700 15px system-ui, -apple-system, sans-serif";
+  for (let v=0; v<=3; v++){
+    const y = baseY - v*scaleY;
+    ctx.strokeStyle = "rgba(120,200,160,0.10)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(TOP.x0, y); ctx.lineTo(TOP.x1, y); ctx.stroke();
+    ctx.fillStyle = "rgba(170,210,190,0.72)"; ctx.textAlign = "right";
+    ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 4;
+    ctx.fillText(v===0 ? "0" : (v*10+"億"), TOP.x0-8, y+5);
+    ctx.shadowBlur = 0;
+  }
+  // Y axis caption (rotated)
+  ctx.save();
+  ctx.translate(TOP.x0-44, (TOP.y0+TOP.y1)/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign = "center"; ctx.fillStyle = "rgba(150,195,175,0.62)";
+  ctx.font = "700 13px system-ui, sans-serif";
+  ctx.fillText("アクティブ端末数", 0, 0);
+  ctx.restore();
+  // --- X axis: years (same fixed xOf as the panels) ---
+  const axisY = baseY + 22;
+  ctx.font = "800 16px system-ui, -apple-system, sans-serif";
+  ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 5;
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y+=2){
+    const x = xOf(y);
+    ctx.strokeStyle = "rgba(180,230,205,0.4)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, baseY+3); ctx.lineTo(x, baseY+9); ctx.stroke();
+    const reached = (y <= yearF + 0.0001);
+    ctx.fillStyle = reached ? "rgba(208,240,222,0.92)" : "rgba(150,188,170,0.4)";
+    ctx.textAlign = (y===YEAR_MIN) ? "left" : (y===YEAR_MAX ? "right" : "center");
+    ctx.fillText(String(y), clamp(x, TOP.x0, TOP.x1), axisY);
+  }
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+/* ============================================================
+   DRAW: bottom = "river of civilisation" (centered streamgraph)
+   Each category band's width = that year's commits (mild compression);
+   edge glow = contributors; colour = category hue. Time = horizontal,
+   shared with the top panel (right edge = current year).
+   ============================================================ */
+const STREAM_ORDER = CATS.slice().sort((a,b)=>a.slot-b.slot);
+
+function drawGraph(t, cur, pressure, energy){
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(BOT.x0, BOT.y0-20, BOT.x1-BOT.x0, BOT.y1-BOT.y0+20);
+  ctx.clip();
+
+  const midY = (GY0+GY1)/2;
+  const bandH = (GY1-GY0);
+  const scale = (bandH*0.94) / gMaxStreamTotal;
+
+  // --- repo dust (the unseen 1000+ multi-repo) ---
+  for (const d of dust){
+    const tw = 0.3 + 0.7*Math.abs(Math.sin(t*d.sp + d.ph));
+    ctx.fillStyle = `hsla(150,55%,62%,${(0.035 + 0.06*energy)*tw})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI*2); ctx.fill();
+  }
+
+  // --- release year ticks (history grid) ---
+  for (let r=YEAR_MIN+1; r<=Math.floor(cur+0.001); r++){
+    const x = xOf(r, cur);
+    ctx.strokeStyle = "rgba(255,200,110,0.06)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, GY0-10); ctx.lineTo(x, GY1+8); ctx.stroke();
+  }
+
+  // --- sample stacked, centered bands across 2008..cur ---
+  const cols = 120;
+  const order = STREAM_ORDER, nc = order.length;
+  const xs=[], hiE=[], loE=[], midE=[];
+  for (let i=0;i<=cols;i++){
+    const fx = i/cols;
+    const yv = lerp(YEAR_MIN, cur, fx);        // sample 2008..current
+    xs.push(xOf(yv));                          // FIXED position (fills left->right)
+    const vals=[]; let tot=0;
+    for (const c of order){ const v = streamVal(c, yv); vals.push(v); tot+=v; }
+    // gentle vertical breathing so the river feels alive (ASMR)
+    const breathe = Math.sin(fx*7 + t*0.8)*4;
+    let acc = midY + tot*scale*0.5 + breathe;   // bottom of the stack
+    const hiC=[], loC=[], midC=[];
+    for (let k=0;k<nc;k++){
+      const h = vals[k]*scale;
+      const yHi = acc, yLo = acc - h;            // band spans [yLo(top), yHi(bottom)]
+      hiC.push(yHi); loC.push(yLo); midC.push((yHi+yLo)/2);
+      acc -= h;
+    }
+    hiE.push(hiC); loE.push(loC); midE.push(midC);
+  }
+
+  // --- draw each category band as a flowing river ---
+  for (let k=0;k<nc;k++){
+    const c = order[k], hue = c.hue;
+    if (cur < c.inc) continue;
+    ctx.beginPath();
+    for (let i=0;i<=cols;i++){ const x=xs[i], y=hiE[i][k]; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    for (let i=cols;i>=0;i--){ const x=xs[i], y=loE[i][k]; ctx.lineTo(x,y); }
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, midY-bandH*0.5, 0, midY+bandH*0.5);
+    grad.addColorStop(0, `hsla(${hue},82%,64%,0.88)`);
+    grad.addColorStop(1, `hsla(${hue},86%,44%,0.72)`);
+    ctx.fillStyle = grad;
+    ctx.shadowColor = `hsla(${hue},85%,55%,0.55)`; ctx.shadowBlur = 9;
+    ctx.fill(); ctx.shadowBlur = 0;
+    // clean top edge (band definition only — NOT tied to contributors anymore)
+    ctx.beginPath();
+    for (let i=0;i<=cols;i++){ const x=xs[i], y=loE[i][k]; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    ctx.strokeStyle = `hsla(${hue},90%,66%,0.55)`;
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = `hsla(${hue},90%,60%,0.5)`; ctx.shadowBlur = 5;
+    ctx.stroke(); ctx.shadowBlur = 0;
+  }
+
+  // --- CONTRIBUTORS as a time-series line over the river (population/yr) ---
+  drawContribLine(t, cur);
+
+  // --- year axis (shared time-series ruler, same X mapping as the river) ---
+  drawYearAxis(cur);
+
+  // --- leading-edge vertical cursor (synced with the top) ---
+  const lx = xOf(cur, cur);
+  const lg = 0.45 + 0.4*Math.sin(t*5);
+  ctx.strokeStyle = `rgba(234,255,243,${0.35+0.3*lg})`;
+  ctx.lineWidth = 2;
+  ctx.shadowColor = flowColor(pressure,0.9); ctx.shadowBlur = 16*lg;
+  ctx.beginPath(); ctx.moveTo(lx, GY0-14); ctx.lineTo(lx, GY1+10); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // --- release bursts (vertical flash at leading edge) ---
+  for (const b of bursts){
+    const a = b.life;
+    ctx.strokeStyle = `rgba(255,210,120,${a*0.8})`;
+    ctx.lineWidth = 2 + 6*a;
+    ctx.shadowColor = "rgba(255,190,90,0.9)"; ctx.shadowBlur = 26*a;
+    ctx.beginPath(); ctx.moveTo(b.x, GY0-16); ctx.lineTo(b.x, GY1+12); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // expanding glow ring on the mainline at the leading edge
+    ctx.strokeStyle = `rgba(255,225,150,${a*0.6})`;
+    ctx.lineWidth = 2+3*a;
+    ctx.beginPath(); ctx.arc(b.x, MAIN_Y(), (1-a)*70+8, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // --- current OS / product name AT the release flash (leading edge) ---
+  if (frames.length){
+    const relName = frames[clamp(Math.round(cur-YEAR_MIN),0,frames.length-1)].label;
+    const sz = 22 + 14*relPulse;                 // pops bigger on a release
+    const a  = 0.72 + 0.28*relPulse;
+    ctx.font = `800 ${sz.toFixed(0)}px system-ui, -apple-system, sans-serif`;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = (lx > GX1-160) ? "right" : (lx < GX0+160 ? "left" : "center");
+    const tx = clamp(lx + (ctx.textAlign==="right"?-8:(ctx.textAlign==="left"?8:0)), GX0+6, GX1-6);
+    const ty = (GY0+GY1)/2 + 58;   // lower-centre: clear of the contributor line up top
+    // dark plate for readability over the river
+    ctx.fillStyle = `rgba(255,210,120,${a.toFixed(2)})`;
+    ctx.shadowColor = `rgba(255,180,70,${(0.6+0.4*relPulse).toFixed(2)})`;
+    ctx.shadowBlur = 12 + 20*relPulse;
+    ctx.fillText(relName, tx, ty);
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.restore();
+}
+/* year axis: a time-series ruler above the river, stretched 2008..cur to the
+   full width (same xOf as the bands, so ticks align with the flow). */
+function drawYearAxis(cur){
+  const axisY = GY0 - 8;            // label baseline, in the gap above the river
+  ctx.save();
+  ctx.textBaseline = "alphabetic";
+  // FIXED ruler: ticks for the whole 2008..2026 range (minor=year, major=2yr)
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y++){
+    const x = xOf(y);
+    const major = (y % 2 === 0);
+    ctx.strokeStyle = major ? "rgba(180,230,205,0.5)" : "rgba(140,200,170,0.18)";
+    ctx.lineWidth = major ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(x, axisY+4); ctx.lineTo(x, axisY + (major?15:9)); ctx.stroke();
+  }
+  // labels every 2 years across the full fixed range. Years already reached are
+  // bright; not-yet-reached years are dim (but always present -> never vanish).
+  ctx.font = "800 18px system-ui, -apple-system, sans-serif";
+  ctx.shadowColor = "rgba(0,0,0,0.92)"; ctx.shadowBlur = 6;
+  for (let y=YEAR_MIN; y<=YEAR_MAX; y+=2){
+    const x = xOf(y);
+    const reached = (y <= cur + 0.0001);
+    ctx.fillStyle = reached ? "rgba(208,240,222,0.95)" : "rgba(150,188,170,0.42)";
+    ctx.textAlign = (y===YEAR_MIN) ? "left" : (y===YEAR_MAX ? "right" : "center");
+    ctx.fillText(String(y), clamp(x, GX0, GX1), axisY);
+  }
+  ctx.shadowBlur = 0;
+  // playhead marker (current sweep position) — a small triangle on the axis
+  const px = xOf(cur);
+  ctx.fillStyle = "#eafff3";
+  ctx.shadowColor = "rgba(120,255,190,0.9)"; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(px, axisY+4); ctx.lineTo(px-5, axisY-6); ctx.lineTo(px+5, axisY-6); ctx.closePath();
+  ctx.fill(); ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+/* CONTRIBUTORS time-series: a bright white line over the river tracing total
+   contributors/year (rises left->right = the developer population growing). */
+function drawContribLine(t, cur){
+  const midY = (GY0+GY1)/2;
+  const yLo = midY - 4;            // screen-y for value 0   (lower)
+  const yHi = GY0 + 16;            // screen-y for peak value (upper)
+  const cols = 90;
+  const pts = [];
+  for (let i=0;i<=cols;i++){
+    const yv = lerp(YEAR_MIN, cur, i/cols);
+    const v = contribAt(yv);
+    const y = lerp(yLo, yHi, clamp(v/gMaxContribYear, 0, 1));
+    pts.push([xOf(yv), y, v, yv > gReliableAuthorYear + 0.001]);   // [x,y,value,held]
+  }
+  ctx.save();
+  // soft glow band under the line
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], yLo+34);
+  for (const p of pts) ctx.lineTo(p[0], p[1]);
+  ctx.lineTo(pts[pts.length-1][0], yLo+34);
+  ctx.closePath();
+  const ag = ctx.createLinearGradient(0, yHi, 0, yLo+34);
+  ag.addColorStop(0, "rgba(232,255,246,0.14)");
+  ag.addColorStop(1, "rgba(232,255,246,0.0)");
+  ctx.fillStyle = ag; ctx.fill();
+  // solid segment = real measured data (up to the reliable author year)
+  ctx.beginPath(); let started=false, lastReal=null;
+  for (const p of pts){ if (p[3]) break; if(!started){ctx.moveTo(p[0],p[1]);started=true;} else ctx.lineTo(p[0],p[1]); lastReal=p; }
+  ctx.strokeStyle = "rgba(247,255,251,0.97)"; ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.shadowColor = "rgba(150,255,210,0.95)"; ctx.shadowBlur = 14;
+  ctx.stroke(); ctx.shadowBlur = 0;
+  // dashed dim segment = held (the partial current years, not yet fully mirrored)
+  const held = pts.filter(p=>p[3]);
+  if (held.length && lastReal){
+    ctx.setLineDash([9,9]);
+    ctx.beginPath(); ctx.moveTo(lastReal[0], lastReal[1]);
+    for (const p of held) ctx.lineTo(p[0], p[1]);
+    ctx.strokeStyle = "rgba(210,240,228,0.5)"; ctx.lineWidth = 4;
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  // leading-edge pulsing dot
+  const last = pts[pts.length-1];
+  ctx.fillStyle = "#eafff7";
+  ctx.shadowColor = "rgba(150,255,210,1)"; ctx.shadowBlur = 13;
+  ctx.beginPath(); ctx.arc(last[0], last[1], 5.5 + 1.6*Math.sin(t*5), 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // BIG contributor count next to the leading point
+  ctx.textBaseline = "alphabetic";
+  ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 7;
+  const rightish = last[0] > GX1 - 150;
+  ctx.textAlign = rightish ? "right" : "left";
+  const nx = rightish ? Math.min(last[0] - 14, GX1 - 92) : clamp(last[0] + 14, GX0, GX1);
+  ctx.font = "900 34px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(247,255,251,0.99)";
+  ctx.fillText(Math.round(last[2]).toLocaleString("en-US"), nx, last[1] - 12);
+  ctx.font = "700 14px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(190,235,215,0.92)";
+  const sub = last[3] ? `contributors/年（〜${gReliableAuthorYear} 実測）` : "contributors/年";
+  ctx.fillText(sub, nx, last[1] + 12);
+  ctx.shadowBlur = 0;
+  // dramatic impact when a round contributor milestone is hit (1,000 / 2,000 / 3,000)
+  const bm = strongestMile(cur, BOT_MILES);
+  if (bm.I>0.02) drawMileFX(last[0], last[1], bm.I, bm.label, 166);
+  ctx.restore();
+}
+
+/* global flash overlay (release sync, top+bottom) */
+function drawFlash(){
+  if (flash<=0) return;
+  ctx.fillStyle = `rgba(255,220,140,${flash*0.12})`;
+  ctx.fillRect(0,0,W,H);
+}
+
+/* ============================================================
+   HUD + overlays update
+   ============================================================ */
+const elRepo=document.getElementById("hRepo"), elMrg=document.getElementById("hMrg");
+const eventName=document.getElementById("eventName");
+const midTelop=document.getElementById("midTelop");
+const topCaptionEl=document.getElementById("topCaption");
+const titleWrap=document.getElementById("titleWrap");
+const introEl=document.getElementById("intro");
+const ctaEl=document.getElementById("cta");
+
+/* per-period explanatory subtitles, keyed to the swept year (REAL milestones) */
+const TOP_CAPTIONS = [
+  [2008, 2010.5, "2008年 <b>Android 1.0</b> 誕生 — スマホOSの挑戦が始まる"],
+  [2010.5, 2013,  "タブレットへ拡大 — <b>1億→5億台</b>へ一気に普及"],
+  [2013, 2014.5,  "2013年 <b>10億台</b>突破 — 世界標準OSへ"],
+  [2014.5, 2016.5,"TV・車・時計へ — あらゆる端末へ広がる"],
+  [2016.5, 2018.5,"2017年 <b>20億台</b> — 地球で最も使われるOSに"],
+  [2018.5, 2020.5,"オンデバイスAI(NNAPI)の時代へ — <b>25億台</b>"],
+  [2020.5, 2022.5,"2021年 <b>30億台</b>突破 — 3人に1人超が利用"],
+  [2022.5, 2024.5,"<b>Gemini Nano</b> などオンデバイスAIが本格化"],
+  [2024.5, 2027,  "<b>30億台超</b>を維持 — AIネイティブな端末へ"]
+];
+let curTopCap="";
+function setTopCaption(html){
+  if (html===curTopCap) return; curTopCap=html;
+  if (html){ topCaptionEl.innerHTML=html; topCaptionEl.style.opacity="1"; }
+  else topCaptionEl.style.opacity="0";
+}
+
+function updateHUD(yearF, pressure, energy){
+  // civilisation metrics (real AOSP git data; symbolic fallback)
+  elRepo.textContent = reposAt(yearF).toLocaleString("en-US");
+  elMrg.textContent = commitsUpTo(yearF).toLocaleString("en-US");
+  // event ticker = nearest frame label (quiet top-right context label)
+  const idx = clamp(Math.round(yearF-YEAR_MIN),0,frames.length-1);
+  eventName.textContent = frames[idx].label;
+}
+
+/* ---------- main loop ---------- */
+let startT = null;
+const FREEZE_T = (function(){
+  const m = new URLSearchParams(location.search).get("t");
+  return (m===null) ? null : parseFloat(m);
+})();
+function frame(now){
+  if (startT===null) startT = now;
+  let t = (FREEZE_T!==null) ? FREEZE_T : ((now - startT)/1000) % LOOP_LEN;
+
+  // year sweep value
+  let yearF;
+  if (t < SWEEP_START){
+    yearF = YEAR_MAX; // hook shows full state
+  } else if (t < SWEEP_END){
+    const p = (t - SWEEP_START)/(SWEEP_END - SWEEP_START);
+    yearF = lerp(YEAR_MIN, YEAR_MAX, p); // linear: even ASMR pacing
+  } else {
+    yearF = YEAR_MAX;
+  }
+
+  // release crossing -> burst
+  const yi = Math.floor(yearF);
+  if (yi !== lastYearInt){
+    if (t>=SWEEP_START && t<SWEEP_END){ triggerBurst(xOf(yi)); relPulse = 1; }
+    lastYearInt = yi;
+  }
+  if (t < 0.05) lastYearInt = (t<SWEEP_START)? YEAR_MAX : YEAR_MIN;
+
+  // pressure: build within each year, release at boundary
+  const frac = yearF - Math.floor(yearF);
+  let pressure;
+  if (t < SWEEP_START) pressure = 0.35 + 0.25*Math.sin(t*3); // hook pulse
+  else pressure = clamp(0.12 + 0.85*Math.pow(frac,2.4), 0, 0.98);
+  // dev energy: real (total commits/year) when AOSP data loaded, else symbolic
+  const dom = sampleArr(f=>f.domains, yearF);
+  curDom = dom;
+  const realE = energyAt(yearF);
+  const energy = (realE!==null) ? realE : clamp(dom.reduce((a,b)=>a+b,0) / 660, 0, 1);
+
+  // update release bursts (fade)
+  for (let i=bursts.length-1;i>=0;i--){
+    bursts[i].life -= 0.025;
+    if (bursts[i].life<=0) bursts.splice(i,1);
+  }
+  flash = Math.max(0, flash-0.03);
+  // in freeze mode, derive the release pop straight from the (frozen) year
+  // fraction so a single screenshot reflects the pop near a release boundary
+  if (FREEZE_T !== null){
+    const fr = yearF - Math.floor(yearF);
+    relPulse = (t>=SWEEP_START && t<SWEEP_END) ? clamp(1 - fr*6, 0, 1) : 0;
+  } else {
+    relPulse = Math.max(0, relPulse - 0.02);
+  }
+
+  /* ---- milestone impact: boost flash + screen shake on round numbers ---- */
+  const mileMax = Math.max(strongestMile(yearF, TOP_MILES).I, strongestMile(yearF, BOT_MILES).I);
+  flash = Math.max(flash, mileMax*0.85);
+
+  /* ---- render ---- */
+  ctx.clearRect(0,0,W,H);
+  const shk = mileMax*6;
+  ctx.save();
+  if (shk>0.1) ctx.translate((Math.random()-0.5)*shk, (Math.random()-0.5)*shk);
+  const leadGlow = (t<SWEEP_START)?0.6:(0.6+0.4*Math.sin(t*5));
+  drawEcosystem(yearF, leadGlow, t);
+  drawGraph(t, yearF, pressure, energy);
+  ctx.restore();
+  drawFlash();
+
+  updateHUD(yearF, pressure, energy);
+
+  /* ---- overlays / telops by phase ---- */
+  // title (hook) fades after intro starts
+  titleWrap.style.opacity = (t < INTRO_END-0.6) ? "1" : "0";
+
+  // intro overlay
+  const introOn = (t>=HOOK_END+0.1 && t<INTRO_END);
+  introEl.style.opacity = introOn ? "1" : "0";
+
+  // per-period explanatory subtitle (lower part of the top graph), during sweep
+  if (t>=SWEEP_START && t<SWEEP_END){
+    let cap=""; for (const [a,b,txt] of TOP_CAPTIONS){ if (yearF>=a && yearF<b){ cap=txt; break; } }
+    setTopCaption(cap);
+  } else setTopCaption("");
+
+  // CTA overlay
+  ctaEl.style.opacity = (t>=CTA_START) ? "1" : "0";
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  // freeze mode (verification): kill CSS transitions so a single frame
+  // reflects the true steady-state of each overlay
+  if (FREEZE_T !== null){
+    [titleWrap, introEl, ctaEl, midTelop, topCaptionEl].forEach(el=>{ el.style.transition = "none"; });
+  }
+  initFlow();
+  // seed domain activity (2026) so frame 0 already shows the full graph
+  curDom = sampleArr(f=>f.domains, YEAR_MAX);
+  requestAnimationFrame(frame);
+}
+
+/* load external data (ecosystem timeline + REAL AOSP git data), then boot */
+Promise.all([
+  fetch("./data/android-timeline.json").then(r=>r.ok?r.json():null)
+    .then(j=>{ if (j && j.frames && j.frames.length){ DATA=j; frames=j.frames; } }).catch(()=>{}),
+  fetch("./data/aosp-real.json").then(r=>r.ok?r.json():null)
+    .then(j=>{ if (j && j.activityByCat){ applyRealData(j); } }).catch(()=>{})
+]).finally(boot);
+</script>
+</body>
+</html>
